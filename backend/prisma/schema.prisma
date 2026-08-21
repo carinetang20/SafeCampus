@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  SECURITY
+  MAINTENANCE
+  ADMIN
+}
+
+enum IncidentStatus {
+  PENDING
+  INVESTIGATING
+  RESOLVED
+  REJECTED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(STUDENT)
+
+  incidents Incident[]
+  hazards   Hazard[]
+  createdAt DateTime   @default(now())
+}
+
+model Incident {
+  id          Int            @id @default(autoincrement())
+  title       String
+  description String
+  category    String
+  severity    Severity       @default(LOW)
+  status      IncidentStatus @default(PENDING)
+
+  latitude  Float?
+  longitude Float?
+
+  reportedById Int
+  reportedBy   User @relation(fields: [reportedById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Hazard {
+  id           Int            @id @default(autoincrement())
+  title        String
+  description  String
+  category     String
+  severity     Severity       @default(LOW)
+  status       IncidentStatus @default(PENDING)
+  latitude     Float?
+  longitude    Float?
+  reportedById Int
+  reportedBy   User           @relation(fields: [reportedById], references: [id])
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model Location {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  building    String
+  latitude    Float?
+  longitude   Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
